@@ -1,3 +1,14 @@
+2026-12-03
+Beastmen and Chaos Warband Harpies: fixed their statline, which was showing the Daemons' Gargoyles profile.
+High Elves, Dragon Princes on Dragons: riders corrected to T3 W1.
+Skaven Weapon Teams (Warpfire Thrower, Ratling Gun, Warplock Jezzail): corrected to A2 Ld7.
+Nagash: Strength now shows as "7 (+1 from Mortis)" instead of having the weapon bonus included in the number.
+Characters who may take "a shield and light or heavy armour" can now take each armour type with or without the shield. This covers Wight Heroes, Blood Dragon Vampires, Kislev and Dwarf characters, Chaos Dwarf and Bull Centaur Lords and Heroes, Beastman Lords and Heroes, and the Dogs of War Paymaster.
+Characters who may take "a shield and light armour" can now take light armour without the shield. This covers Beastmen and Chaos Warband Minotaur, Dragon Ogre and Centaur characters, the Hobgoblin Hero, the Norse King and Jarl, and Lizardmen and Slann heroes.
+Blood Dragon Vampire Count: can now take Full Plate Armour with a shield.
+Full Plate Armour: the option no longer includes "(4+ save)" in its name. The save is now in the printed wargear reference.
+Combined armour choices like "Shield & Heavy Armour" now list a description for each item in the wargear reference.
+
 2026-11-25
 Unit special rules are now shown on the PDF during exporting. Note, units with long descriptions are omitted to maintain page formatting, but have a reference to their page within the armies book.
 Fixed Halfling Liberated Magic Items — a Dwarf Rune Item is now forged from up to 3 runes (like the Dwarf army's Rune Forge) and counts as one item, instead of each rune counting separately.
