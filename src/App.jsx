@@ -475,6 +475,7 @@ const STATS = {
   "Keeper of Secrets": { M: 6, WS: 9, BS: 10, S: 7, T: 7, W: 8, I: 7, A: 6, Ld: 10 },
   "Daemon Prince": { M: 6, WS: 7, BS: 7, S: 6, T: 5, W: 4, I: 8, A: 5, Ld: 9 },
   "Gargoyles": { M: 4, WS: 3, BS: 0, S: 4, T: 3, W: 1, I: 4, A: 1, Ld: 2 },
+  "Harpies": { M: 4, WS: 4, BS: 0, S: 4, T: 4, W: 2, I: 2, A: 1, Ld: 6 },
   "Bloodletters of Khorne": { M: 4, WS: 5, BS: 5, S: 5, T: 3, W: 1, I: 6, A: 2, Ld: 8 },
   "Flesh Hounds of Khorne": { M: 10, WS: 5, BS: 0, S: 5, T: 4, W: 2, I: 6, A: 1, Ld: 8 },
   "Pink Horrors of Tzeentch": { M: 4, WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 2, Ld: 8 },
@@ -635,7 +636,7 @@ const STATS = {
   "Elven Commander (High Elf)": { M: 5, WS: 6, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 9 },
   "White Lion Steed": { M: 8, WS: 5, BS: 0, S: 5, T: 4, W: 1, I: 4, A: 2, Ld: 5 },
   "Young Dragon": { M: 6, WS: 5, BS: 0, S: 5, T: 5, W: 6, I: 9, A: 6, Ld: 6 },
-  "Supreme Elven Lord": { M: 5, WS: 6, BS: 5, S: 4, T: 4, W: 3, I: 7, A: 2, Ld: 9 },
+  "Supreme Elven Lord": { M: 5, WS: 6, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 9 },
   "Korhil": { M: 5, WS: 7, BS: 6, S: 5, T: 4, W: 2, I: 8, A: 3, Ld: 9 },
   "Belannaer": { M: 5, WS: 6, BS: 4, S: 4, T: 4, W: 4, I: 9, A: 4, Ld: 10 },
   "Imrik or Tyrion": { M: 5, WS: 8, BS: 7, S: 4, T: 4, W: 3, I: 10, A: 4, Ld: 10 },
@@ -736,7 +737,7 @@ const STATS = {
   "Warlock Champion": { M: 5, WS: 3, BS: 3, S: 4, T: 4, W: 2, I: 5, A: 1, Ld: 6 },
   "Warlock": { M: 5, WS: 3, BS: 3, S: 3, T: 4, W: 1, I: 5, A: 1, Ld: 5 },
   "Clanrat Warriors": { M: 5, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 4, A: 1, Ld: 4 },
-  "Skaven Weapon Team": { M: 5, WS: 3, BS: 3, S: 3, T: 3, W: 2, I: 4, A: 1, Ld: 4 },
+  "Skaven Weapon Team": { M: 5, WS: 3, BS: 3, S: 3, T: 3, W: 2, I: 4, A: 2, Ld: 7 },
   "Plague Monks": { M: 5, WS: 3, BS: 3, S: 3, T: 4, W: 1, I: 4, A: 1, Ld: 4 },
   "Stormvermin": { M: 5, WS: 4, BS: 3, S: 4, T: 3, W: 1, I: 5, A: 1, Ld: 6 },
   "Gutter Runners": { M: 6, WS: 4, BS: 4, S: 4, T: 3, W: 1, I: 5, A: 1, Ld: 6 },
@@ -800,7 +801,7 @@ const STATS = {
   "Vampire Thrall (Strigoi)": { M: 6, WS: 6, BS: 4, S: 7, T: 5, W: 2, I: 7, A: 3, Ld: 8 },
   "Vampire Thrall (Lahmia)": { M: 6, WS: 6, BS: 4, S: 7, T: 5, W: 2, I: 11, A: 2, Ld: 8 },
   "Lich Lord": { M: 4, WS: 7, BS: 7, S: 5, T: 4, W: 4, I: 6, A: 5, Ld: 10 },
-  "Nagash": { M: 6, WS: 7, BS: 7, S: 8, T: 7, W: 7, I: 6, A: 6, Ld: 10 },
+  "Nagash": { M: 6, WS: 7, BS: 7, S: "7 (+1 from Mortis)", T: 7, W: 7, I: 6, A: 6, Ld: 10 },
   "Krell": { M: 4, WS: 6, BS: 0, S: 5, T: 5, W: 3, I: 6, A: 4, Ld: 10 },
 
   "Undead Priest Lord": { M: 4, WS: 2, BS: 2, S: 4, T: 4, W: 4, I: 4, A: 3, Ld: 6 },
@@ -1182,9 +1183,12 @@ function migrateRoster(roster) {
     const powers = [...new Set([...(u.bloodlinePowerIds || []), ...u[field].filter(isPower)])].slice(0, def.bloodlinePowerSlots);
     return { ...u, [field]: u[field].filter((id) => !isPower(id)), bloodlinePowerIds: powers };
   };
+  // Full plate labels used to carry "(4+ save)" / "(4+ save, no shield)" — the save now lives in the
+  // wargear description instead, so older saved choices are renamed to the plain label.
+  const renameArmour = (u) => (/^Full Plate Armour \(4\+ save(, no shield)?\)$/.test(u.armour || "") ? { ...u, armour: "Full Plate Armour" } : u);
   return {
     ...roster,
-    characters: (roster.characters || []).map((u) => move(u, applyBloodline(armyData.characters.find((c) => c.id === u.defId), roster.armyTheme), "magicItemIds")),
+    characters: (roster.characters || []).map((u) => move(renameArmour(u), applyBloodline(armyData.characters.find((c) => c.id === u.defId), roster.armyTheme), "magicItemIds")),
     specials: (roster.specials || []).map((u) => move(u, (armyData.specialCharacters || []).find((c) => c.id === u.defId), "extraMagicItemIds")),
   };
 }
@@ -2295,7 +2299,7 @@ const BEASTMEN = {
     {
       id: "beastmanlord", name: "Beastman Lord", cost: 148, stat: "Beastman Lord", magicItemSlots: 3, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Beastmen are infantry. May take light armour and a shield for free, or heavy armour for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Heavy Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       mounts: [
@@ -2305,7 +2309,7 @@ const BEASTMEN = {
     {
       id: "beastmanhero", name: "Beastman Hero", cost: 89, stat: "Beastman Hero", magicItemSlots: 2, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Beastmen are infantry. May take light armour and a shield for free, or heavy armour for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Heavy Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       mounts: [
@@ -2315,42 +2319,42 @@ const BEASTMEN = {
     {
       id: "minotaurlord", name: "Minotaur Lord", cost: 256, stat: "Minotaur Lord", magicItemSlots: 3, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Monstrous model, causes fear. After a won combat with an enemy casualty, must gorge on the dead (no pursuit/overrun unless hatred/frenzy). Charged before its next move while feasting, it becomes frenzied. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "minotaurhero", name: "Minotaur Hero", cost: 168, stat: "Minotaur Hero", magicItemSlots: 2, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Monstrous model, causes fear. Same gorging/frenzy rule as the Minotaur Lord. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "dragonogrelord", name: "Dragon Ogre Lord", cost: 400, stat: "Dragon Ogre Lord", magicItemSlots: 3, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Large model, causes terror, immune to psychology, becomes frenzied if hit by enemy lightning, 5+ armour save from scaly skin. Mark of Slaanesh costs +25pts for Dragon Ogres. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "dragonogrehero", name: "Dragon Ogre Hero", cost: 300, stat: "Dragon Ogre Hero", magicItemSlots: 2, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Large model, causes terror, immune to psychology, becomes frenzied if hit by enemy lightning, 5+ armour save from scaly skin. Mark of Slaanesh costs +25pts for Dragon Ogres. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "centaurlord", name: "Centaur Lord", cost: 184, stat: "Centaur Lord", magicItemSlots: 3, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Centaurs are cavalry. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "centaurhero", name: "Centaur Hero", cost: 110, stat: "Centaur Hero", magicItemSlots: 2, magicItemCategoryFilter: BEASTMEN_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Centaurs are cavalry. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
@@ -2452,7 +2456,7 @@ const BEASTMEN = {
       champion: { name: "Centaur Champion (with Mark of Chaos)", baseCost: 30, magicItemSlots: 1, stat: "Centaur Champion", markGroup: { options: MARKS_WARRIOR }, magicItemCategoryFilter: BEASTMEN_REGIMENT_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"] },
     },
     {
-      id: "harpies", name: "Harpies", perModel: 22, minSize: 5, stat: "Gargoyles", command: "none", restriction: "0-1",
+      id: "harpies", name: "Harpies", perModel: 22, minSize: 5, stat: "Harpies", command: "none", restriction: "0-1",
       note: "Flying infantry (not monstrous bases — 25x25mm, and may rank up). May skirmish. Cannot be joined by characters, cannot take a standard bearer, musician, or champion.",
     },
     {
@@ -2859,7 +2863,7 @@ const CHAOS_WARBAND = {
     {
       id: "beastmanlord", name: "Beastman Lord", cost: 148, stat: "Beastman Lord", magicItemSlots: 3, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Beastmen are infantry. May take light armour and a shield for free, or heavy armour for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Heavy Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       mounts: [
@@ -2869,7 +2873,7 @@ const CHAOS_WARBAND = {
     {
       id: "beastmanhero", name: "Beastman Hero", cost: 89, stat: "Beastman Hero", magicItemSlots: 2, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Beastmen are infantry. May take light armour and a shield for free, or heavy armour for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Heavy Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       mounts: [
@@ -2879,42 +2883,42 @@ const CHAOS_WARBAND = {
     {
       id: "minotaurlord", name: "Minotaur Lord", cost: 256, stat: "Minotaur Lord", magicItemSlots: 3, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Monstrous model, causes fear. After a won combat with an enemy casualty, must gorge on the dead (no pursuit/overrun unless hatred/frenzy). Charged before its next move while feasting, it becomes frenzied. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "minotaurhero", name: "Minotaur Hero", cost: 168, stat: "Minotaur Hero", magicItemSlots: 2, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Monstrous model, causes fear. Same gorging/frenzy rule as the Minotaur Lord. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "dragonogrelord", name: "Dragon Ogre Lord", cost: 400, stat: "Dragon Ogre Lord", magicItemSlots: 3, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Large model, causes terror, immune to psychology, becomes frenzied if hit by enemy lightning, 5+ armour save from scaly skin. Mark of Slaanesh costs +25pts for Dragon Ogres. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "dragonogrehero", name: "Dragon Ogre Hero", cost: 300, stat: "Dragon Ogre Hero", magicItemSlots: 2, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Large model, causes terror, immune to psychology, becomes frenzied if hit by enemy lightning, 5+ armour save from scaly skin. Mark of Slaanesh costs +25pts for Dragon Ogres. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "centaurlord", name: "Centaur Lord", cost: 184, stat: "Centaur Lord", magicItemSlots: 3, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Centaurs are cavalry. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
     {
       id: "centaurhero", name: "Centaur Hero", cost: 110, stat: "Centaur Hero", magicItemSlots: 2, magicItemCategoryFilter: CHAOS_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"],
       gearNote: "Centaurs are cavalry. May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       markGroup: { options: MARKS_WARRIOR },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Double handed weapon"] },
     },
@@ -3073,7 +3077,7 @@ const CHAOS_WARBAND = {
       champion: { name: "Centaur Champion (with Mark of Chaos)", baseCost: 30, magicItemSlots: 1, stat: "Centaur Champion", markGroup: { options: MARKS_WARRIOR }, magicItemCategoryFilter: CHAOS_REGIMENT_CHAMPION_ITEM_CATEGORIES, tags: ["beastman"] },
     },
     {
-      id: "harpies", name: "Harpies", perModel: 22, minSize: 5, stat: "Gargoyles", command: "none", restriction: "0-1",
+      id: "harpies", name: "Harpies", perModel: 22, minSize: 5, stat: "Harpies", command: "none", restriction: "0-1",
       note: "Flying infantry (not monstrous bases — 25x25mm, and may rank up). May skirmish. Cannot be joined by characters, cannot take a standard bearer, musician, or champion.",
     },
     {
@@ -3671,7 +3675,7 @@ const DWARFS = {
     {
       id: "dwarflord", name: "Dwarf Lord", cost: 136, stat: "Dwarf Lord", magicItemSlots: 3, magicItemCategoryFilter: ["weapon", "armour", "enchanted"], tags: ["dwarfLord"],
       gearNote: "May take light armour, heavy armour, or Gromril Armour, and a shield, all for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Shield & Heavy Armour", "Shield & Gromril Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour", "Gromril Armour", "Shield & Gromril Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Handgun", "Crossbow", "Two pistols"] },
       mounts: [
@@ -3682,7 +3686,7 @@ const DWARFS = {
     {
       id: "dwarfhero", name: "Dwarf Hero", cost: 82, stat: "Dwarf Hero", magicItemSlots: 2, magicItemCategoryFilter: ["weapon", "armour", "enchanted"],
       gearNote: "May join a war machine (except Organ Guns) and act as an Engineer — the machine may use his BS and re-roll misfires (except bouncing cannon balls); he can't shoot his own weapons while operating it. May take light armour, heavy armour, or Gromril Armour, and a shield, all for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Shield & Heavy Armour", "Shield & Gromril Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour", "Gromril Armour", "Shield & Gromril Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Handgun", "Crossbow", "Two pistols"] },
     },
@@ -3704,21 +3708,21 @@ const DWARFS = {
     {
       id: "runelord", name: "Runelord", cost: 160, stat: "Runelord", magicItemSlots: 3, magicItemCategoryFilter: ["weapon", "armour", "enchanted"], tags: ["dwarfRunesmith"],
       gearNote: "May take light armour, heavy armour, or Gromril Armour, and a shield, all for free. One Runesmith in the army may bring an Anvil of Doom (attended by two Anvil Guard Hammerers) — while operating it, he casts as a level 4 wizard using Bright Magic's Blast/Fireball/Piercing Bolts of Burning/The Burning Head, expending power cards as normal.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Shield & Heavy Armour", "Shield & Gromril Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour", "Gromril Armour", "Shield & Gromril Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       anvilOption: { label: "Anvil of Doom (+2 Anvil Guard Hammerers)", cost: 100 },
     },
     {
       id: "masterrunesmith", name: "Master Runesmith", cost: 120, stat: "Master Runesmith", magicItemSlots: 2, magicItemCategoryFilter: ["weapon", "armour", "enchanted"], tags: ["dwarfRunesmith"],
       gearNote: "May take light armour, heavy armour, or Gromril Armour, and a shield, all for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Shield & Heavy Armour", "Shield & Gromril Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour", "Gromril Armour", "Shield & Gromril Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       anvilOption: { label: "Anvil of Doom (+2 Anvil Guard Hammerers)", cost: 110 },
     },
     {
       id: "runesmith", name: "Runesmith", cost: 80, stat: "Runesmith", magicItemSlots: 1, magicItemCategoryFilter: ["weapon", "armour", "enchanted"], tags: ["dwarfRunesmith"],
       gearNote: "May take light armour, heavy armour, or Gromril Armour, and a shield, all for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Shield & Heavy Armour", "Shield & Gromril Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour", "Gromril Armour", "Shield & Gromril Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       anvilOption: { label: "Anvil of Doom (+2 Anvil Guard Hammerers)", cost: 120 },
     },
@@ -5019,7 +5023,7 @@ const DOGS_OF_WAR = {
     {
       id: "paymaster", name: "Human Mercenary Paymaster", cost: 80, stat: "Empire BSB", magicItemSlots: 1, restriction: "0-1", tags: ["human"],
       gearNote: "The Dogs of War equivalent of a Battle Standard Bearer: carries the Pay Chest. His regiment is unbreakable while he lives, and Dogs of War units within 12\" get +1 Ld. Suffers no restriction on equipment, but can never be mounted. May take a shield and either light armour or heavy armour for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Shield & Heavy Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Bow", "Longbow", "Crossbow", "Hand gun", "Pistol", "Two pistols"] },
     },
@@ -5274,6 +5278,10 @@ const DOGS_OF_WAR = {
 
 const CD_ARMOUR_OPTIONS = ["Heavy armour (default)", "Chaos Armour"];
 const CD_BULLCENTAUR_ARMOUR_OPTIONS = ["Light armour (default)", "Heavy armour", "Chaos Armour"];
+// Lords/Heroes: "May take a shield and either [light armour,] heavy armour or Chaos Armour for free" —
+// the shield is optional on top of whichever armour is chosen. (BSBs above get no shield option.)
+const CD_CHAR_ARMOUR_OPTIONS = ["Heavy armour (default)", "Shield & Heavy armour", "Chaos Armour", "Shield & Chaos Armour"];
+const CD_BULLCENTAUR_CHAR_ARMOUR_OPTIONS = ["Light armour (default)", "Shield & Light armour", "Heavy armour", "Shield & Heavy armour", "Chaos Armour", "Shield & Chaos Armour"];
 
 const CHAOS_DWARF_MAGIC_ITEMS = [
   { id: "cd-whipobedience", name: "Whip of Obedience", cost: 10, cat: "weapon", desc: "Hobgoblin characters on foot only. Additional hand weapon, +1 Ld, may re-roll failed panic tests.", restrictedTo: [{ tags: ["hobgoblin"] }] },
@@ -5336,7 +5344,7 @@ const CHAOS_DWARFS = {
     {
       id: "chaosdwarflord", name: "Chaos Dwarf Lord", cost: 136, stat: "Chaos Dwarf Lord", magicItemSlots: 3, tags: ["chaosDwarf"],
       gearNote: "May take a shield and either heavy armour or Chaos Armour for free. May ride a Great Taurus for +224pts.",
-      armourGroup: { options: CD_ARMOUR_OPTIONS },
+      armourGroup: { options: CD_CHAR_ARMOUR_OPTIONS },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Hand gun", "Crossbow", "Two pistols"] },
       mounts: [
@@ -5346,7 +5354,7 @@ const CHAOS_DWARFS = {
     {
       id: "chaosdwarfhero", name: "Chaos Dwarf Hero", cost: 82, stat: "Chaos Dwarf Hero", magicItemSlots: 2, tags: ["chaosDwarf"],
       gearNote: "May take a shield and either heavy armour or Chaos Armour for free. May ride a Great Taurus for +216pts.",
-      armourGroup: { options: CD_ARMOUR_OPTIONS },
+      armourGroup: { options: CD_CHAR_ARMOUR_OPTIONS },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Hand gun", "Crossbow", "Two pistols"] },
       mounts: [
@@ -5389,13 +5397,13 @@ const CHAOS_DWARFS = {
     {
       id: "bullcentaurlord", name: "Bull Centaur Lord", cost: 208, stat: "Bull Centaur Lord", magicItemSlots: 3, tags: ["bullCentaur"],
       gearNote: "May take a shield and either light armour, heavy armour, or Chaos Armour for free.",
-      armourGroup: { options: CD_BULLCENTAUR_ARMOUR_OPTIONS },
+      armourGroup: { options: CD_BULLCENTAUR_CHAR_ARMOUR_OPTIONS },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
     },
     {
       id: "bullcentaurhero", name: "Bull Centaur Hero", cost: 135, stat: "Bull Centaur Hero", magicItemSlots: 2, tags: ["bullCentaur"],
       gearNote: "May take a shield and either light armour, heavy armour, or Chaos Armour for free.",
-      armourGroup: { options: CD_BULLCENTAUR_ARMOUR_OPTIONS },
+      armourGroup: { options: CD_BULLCENTAUR_CHAR_ARMOUR_OPTIONS },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
     },
     {
@@ -5420,7 +5428,7 @@ const CHAOS_DWARFS = {
     {
       id: "hobgoblinhero", name: "Hobgoblin Hero", cost: 53, stat: "Hobgoblin Hero", magicItemSlots: 2, tags: ["hobgoblin"],
       gearNote: "Your army must include a Hobgoblin regiment to field this Hero (now flagged live by this builder). May take light armour and a shield for free.",
-      armourGroup: { options: ["No armour (default)", "Shield & Light Armour"] },
+      armourGroup: { options: ["No armour (default)", "Light Armour", "Shield & Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Flail", "Additional hand weapon", "Spear", "Halberd", "Double handed weapon"] },
       missileGroup: { label: "Missile weapon", cost: 10, options: ["None (default)", "Bow", "Crossbow"] },
       mounts: [
@@ -6238,7 +6246,7 @@ const vcCastingGate = (unit, def) => (unit.armour || VC_ARMOUR_OPTIONS[0]) === V
 const WIGHT_HERO_BASE = {
   id: "wighthero", name: "Wight Hero", cost: 82, stat: "Wight Hero", magicItemSlots: 2, tags: ["wight", "undeadCharacter"],
   innateWeapon: { name: "Wight-Blade", desc: "1D3 wounds" },
-  armourGroup: { options: ["Shield & Light Armour (default)", "Heavy Armour"] },
+  armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
   meleeGroup: { label: "Melee weapon (choose one, free)", options: VC_MELEE_OPTIONS },
   mounts: [
     { id: "undeadsteed", name: "Undead Steed", cost: 22, stat: "Undead Steed" },
@@ -6294,7 +6302,7 @@ const VAMPIRE_COUNTS = {
       { id: "voncarstein", name: "Von Carstein", desc: "Archetypical vampires — no innate special rules. Unlocks Peasant Levy (Sylvania Peasant Levy and Sylvania Archers)." },
       { id: "lahmia", name: "Lahmia", desc: "Deadly seductresses — never take weapons beyond a single hand weapon nor wear armour; I11, always strike first. Unlocks Swains." },
       { id: "necrarch", name: "Necrarch", desc: "Masters of magic — every Vampire (including Thralls) must take at least one magic level, up to four, and are always eligible to cast regardless of wargear. Unlocks Rat Swarms and a single unridden Zombie Dragon." },
-      { id: "blooddragon", name: "Blood Dragon", desc: "Supreme warriors — cannot become spellcasters; may swap heavy armour for Full Plate Armour (4+ save) and an Undead Steed for a living Warhorse. Unlocks Vampire Knights." },
+      { id: "blooddragon", name: "Blood Dragon", desc: "Supreme warriors — cannot become spellcasters; may swap heavy armour for Full Plate Armour and an Undead Steed for a living Warhorse. Unlocks Vampire Knights." },
       { id: "strigoi", name: "Strigoi", desc: "Unholy monstrosities — cannot carry equipment, magic items, mounts, or the battle standard; get an extra attack and may join Ghoul regiments. Unlocks Ghasts." },
     ],
   },
@@ -6329,7 +6337,7 @@ const VAMPIRE_COUNTS = {
       bloodlineOverrides: {
         lahmia: { armourGroup: null, meleeGroup: null, magicLevelOption: { label: "Magic levels (Necromancy or Dark Magic)", costPerLevel: 60, max: 2, min: 0 }, gearNote: "Lahmia Vampires never take weapons beyond a single hand weapon and never wear armour. I11, always strikes first." },
         necrarch: { magicLevelOption: { label: "Magic levels (Necromancy or Dark Magic)", costPerLevel: 60, max: 4, min: 1 }, gearNote: "Necrarch Vampires may cast regardless of wargear, but must take at least one magic level." },
-        blooddragon: { magicLevelOption: null, armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Heavy Armour", "Full Plate Armour (4+ save, no shield)"] }, mounts: [
+        blooddragon: { magicLevelOption: null, armourGroup: { options: [...VC_ARMOUR_OPTIONS, "Full Plate Armour"] }, mounts: [
           { id: "undeadsteed", name: "Undead Steed", cost: 51, stat: "Undead Steed" },
           { id: "undeadsteedbarded", name: "Undead Steed with Barding (+1 armour save, -1M)", cost: 51, stat: "Undead Steed (Barded)" },
           { id: "warhorse", name: "Warhorse (living)", cost: 51, stat: "War Horse" },
@@ -6356,7 +6364,7 @@ const VAMPIRE_COUNTS = {
       bloodlineOverrides: {
         lahmia: { armourGroup: null, meleeGroup: null, magicLevelOption: { label: "Magic level (Necromancy or Dark Magic)", costPerLevel: 60, max: 1, min: 0 }, gearNote: "Lahmia Vampires never take weapons beyond a single hand weapon and never wear armour. I11, always strikes first." },
         necrarch: { magicLevelOption: { label: "Magic levels (Necromancy or Dark Magic)", costPerLevel: 60, max: 4, min: 1 }, gearNote: "Necrarch Vampires may cast regardless of wargear, but must take at least one magic level." },
-        blooddragon: { magicLevelOption: null, armourGroup: { options: ["No armour (default)", "Shield & Light Armour", "Heavy Armour", "Full Plate Armour (4+ save, no shield)"] }, mounts: [
+        blooddragon: { magicLevelOption: null, armourGroup: { options: [...VC_ARMOUR_OPTIONS, "Full Plate Armour", "Shield & Full Plate Armour"] }, mounts: [
           { id: "undeadsteed", name: "Undead Steed", cost: 36, stat: "Undead Steed" },
           { id: "undeadsteedbarded", name: "Undead Steed with Barding (+1 armour save, -1M)", cost: 36, stat: "Undead Steed (Barded)" },
           { id: "warhorse", name: "Warhorse (living)", cost: 36, stat: "War Horse" },
@@ -6392,7 +6400,7 @@ const VAMPIRE_COUNTS = {
         { id: "undeadsteedbarded", name: "Undead Steed with Barding (+1 armour save, -1M)", cost: 21, stat: "Undead Steed (Barded)" },
       ],
       bloodlineOverrides: {
-        blooddragon: { armourGroup: { options: ["Light armour (default)", "Heavy Armour", "Full Plate Armour (4+ save)"] } },
+        blooddragon: { armourGroup: { options: ["Light armour (default)", "Heavy Armour", "Full Plate Armour"] } },
       },
     },
     {
@@ -6979,7 +6987,7 @@ const KISLEV = {
   characters: [
     {
       id: "boyar", name: "Boyar", cost: 100, stat: "Boyar", magicItemSlots: 3, role: "Lord",
-      armourGroup: { options: ["Shield & Light Armour (default)", "Shield & Heavy Armour"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: KISLEV_MELEE_OPTIONS },
       missileGroup: KISLEV_MISSILE_OPTIONS,
       mounts: [
@@ -7000,7 +7008,7 @@ const KISLEV = {
     },
     {
       id: "hetman", name: "Hetman", cost: 60, stat: "Hetman", magicItemSlots: 2, role: "Hero",
-      armourGroup: { options: ["Shield & Light Armour (default)", "Shield & Heavy Armour"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: KISLEV_MELEE_OPTIONS },
       missileGroup: KISLEV_MISSILE_OPTIONS,
       mounts: [
@@ -7012,7 +7020,7 @@ const KISLEV = {
     {
       id: "priestofursun", name: "Priest of Ursun", cost: 65, stat: "Priest of Ursun", magicItemSlots: 1,
       gearNote: "Any regiment led by a Priest of Ursun is immune to fear and hates all enemies.",
-      armourGroup: { options: ["Shield & Light Armour (default)", "Shield & Heavy Armour"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour", "Heavy Armour", "Shield & Heavy Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: KISLEV_PRIEST_MELEE_OPTIONS },
       mounts: [
         { id: "warhorse", name: "Warhorse", cost: 50, stat: "War Horse" },
@@ -7215,14 +7223,14 @@ const NORSE = {
   characters: [
     {
       id: "norseking", name: "Norse King", cost: 112, stat: "Norse King", magicItemSlots: 3, role: "Lord", tags: ["norseKing"],
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Additional hand weapon", "Spear", "Double handed weapon"] },
       missileGroup: { label: "Bow or thrown weapon", cost: 10, options: ["None (default)", "Bow", "Thrown Weapon"] },
       mounts: [{ id: "warhorse", name: "Warhorse", cost: 23, stat: "War Horse" }],
     },
     {
       id: "norsejarl", name: "Norse Jarl", cost: 67, stat: "Norse Jarl", magicItemSlots: 2, role: "Hero", tags: ["norseJarl"],
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Additional hand weapon", "Spear", "Double handed weapon"] },
       missileGroup: { label: "Bow or thrown weapon", cost: 10, options: ["None (default)", "Bow", "Thrown Weapon"] },
       mounts: [{ id: "warhorse", name: "Warhorse", cost: 17, stat: "War Horse" }],
@@ -7722,7 +7730,7 @@ const LIZARDMEN = {
     },
     {
       id: "saurushero", name: "Lizardman Saurus Hero", cost: 118, stat: "Lizardman Saurus Hero", magicItemSlots: 2, role: "Hero", tags: ["saurus"],
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon", "Halberd", "Double handed weapon"] },
       mounts: [
         { id: "coldone", name: "Cold One", cost: 37, stat: "Cold One" },
@@ -7733,7 +7741,7 @@ const LIZARDMEN = {
     {
       id: "skinkhero", name: "Lizardman Skink Hero", cost: 53, stat: "Lizardman Skink Hero", magicItemSlots: 2, role: "Hero", tags: ["skink"],
       gearNote: "One Skink Hero may join a Stegadon's howdah crew, as long as the total crew doesn't exceed the maximum (not hard-enforced).",
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Poisoned Javelins", "Short Bow (poisoned arrows)", "Blowpipe (poisoned darts)"] },
       mounts: [
@@ -7926,7 +7934,7 @@ const SLANN_EMPIRE = {
   characters: [
     {
       id: "slannwarlord", name: "Slann Warlord", cost: 124, stat: "Slann Warlord", magicItemSlots: 3, role: "Lord", tags: ["slann"],
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon", "Halberd", "Double handed weapon"] },
       mounts: [
         { id: "coldone", name: "Cold One", cost: 30, stat: "Cold One" },
@@ -7936,7 +7944,7 @@ const SLANN_EMPIRE = {
     },
     {
       id: "slannhero", name: "Slann Hero", cost: 74, stat: "Slann Hero", magicItemSlots: 2, role: "Hero", tags: ["slann"],
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon", "Halberd", "Double handed weapon"] },
       mounts: [
         { id: "coldone", name: "Cold One", cost: 23, stat: "Cold One" },
@@ -7947,7 +7955,7 @@ const SLANN_EMPIRE = {
     {
       id: "slannwarriorpriest", name: "Slann Warrior Priest", cost: 94, stat: "Slann Hero", magicItemSlots: 2, tags: ["slann"],
       gearNote: "Worships legendary creatures such as Quetzalcoatl. Subject to frenzy and hatred — immune to psychology and takes break tests without modifiers when alone, but must still flee along with any regiment he's joined if it flees.",
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon", "Halberd", "Double handed weapon"] },
       mounts: [
         { id: "coldone", name: "Cold One", cost: 23, stat: "Cold One" },
@@ -7966,7 +7974,7 @@ const SLANN_EMPIRE = {
     },
     {
       id: "saurushero-slann", name: "Lizardman Saurus Hero", cost: 118, stat: "Lizardman Saurus Hero", magicItemSlots: 2, role: "Hero", tags: ["saurus"],
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon", "Halberd", "Double handed weapon"] },
       mounts: [
         { id: "coldone", name: "Cold One", cost: 37, stat: "Cold One" },
@@ -7977,7 +7985,7 @@ const SLANN_EMPIRE = {
     {
       id: "skinkhero-slann", name: "Lizardman Skink Hero", cost: 53, stat: "Lizardman Skink Hero", magicItemSlots: 2, role: "Hero", tags: ["skink"],
       gearNote: "One Skink Hero may join a Stegadon's howdah crew, as long as the total crew doesn't exceed 10 models.",
-      armourGroup: { options: ["Shield & Light Armour (default)"] },
+      armourGroup: { options: ["Shield & Light Armour (default)", "Light Armour"] },
       meleeGroup: { label: "Melee weapon (choose one, free)", options: ["Hand weapon (default)", "Spear", "Additional hand weapon"] },
       missileGroup: { label: "Missile weapon (any one)", cost: 10, options: ["None (default)", "Poisoned Javelins", "Short Bow (poisoned arrows)", "Blowpipe (poisoned darts)"] },
       mounts: [
@@ -9369,7 +9377,11 @@ function optionLabelById(options, id) {
 // detachment counts, and abomination upgrades/rider labels — those aren't "weapon/armour/item".
 function collectWargearItems(kind, unit, def, armyData, bloodlineId, itemsMap) {
   const addMundane = (label) => {
-    if (!label || itemsMap.has(label)) return;
+    if (!label) return;
+    // Combined choices like "Shield & Full Plate Armour" get one reference entry per piece of gear.
+    const parts = String(label).split(/\s+&\s+/);
+    if (parts.length > 1) { parts.forEach((part) => addMundane(part.charAt(0).toUpperCase() + part.slice(1))); return; }
+    if (itemsMap.has(label)) return;
     itemsMap.set(label, { desc: mundaneGearDesc(label) });
   };
   const addMagic = (mi) => {
@@ -10302,6 +10314,7 @@ const MUNDANE_GEAR_RULES = {
   spear: "If mounted, +1 Strength on the charge. On foot, fights in 2 extra ranks to the front if the unit didn't move (up to 4 ranks total if it didn't charge and isn't flanked/rear-attacked). Can't be used inside a building.",
   pistol: "Missile: range 6\", Strength 4, no penalty for shooting at long range; two pistols allow shooting twice with no penalty. As a melee weapon, counts as an additional hand weapon (requires two hands): one pistol fires as a Strength 4 shot in the first round of melee in place of a normal attack; a second pistol replaces the hand weapon rather than adding another attack.",
   heavyarmour: "Armour save 5+ (4+ for Empire Full Plate, Dwarf Gromril, and Chaos Armour, which all count as heavy armour).",
+  fullplate: "Heavy armour that provides a 4+ armour save on its own.",
   lightarmour: "Armour save 6+.",
   shield: "Improves armour save by +1. Can't be used in melee alongside a two-handed weapon — only against missile fire, and only when not engaged in combat.",
   pavise: "A large standing shield: grants a 3+ armour save against shooting, 5+ against melee.",
@@ -10325,7 +10338,7 @@ const MUNDANE_GEAR_MATCH_ORDER = [
   ["additional hand weapon", "ahw"], ["double handed weapon", "dhw"], ["double handed weapons", "dhw"],
   ["pike", "pike"], ["flail", "flail"], ["halberd", "halberd"], ["lance", "lance"], ["spear", "spear"], ["pistol", "pistol"],
   ["hand weapon", "handweapon"],
-  ["heavy armour", "heavyarmour"], ["light armour", "lightarmour"],
+  ["full plate", "fullplate"], ["heavy armour", "heavyarmour"], ["light armour", "lightarmour"],
   ["barding", "barding"], ["shield", "shield"], ["pavise", "pavise"],
   ["wood elf longbow", "woodelflongbow"], ["longbow", "longbow"], ["short bow", "shortbow"], ["shortbow", "shortbow"],
   ["repeating crossbow", "repeatingcrossbow"], ["crossbow", "crossbow"], ["bow", "bow"],
