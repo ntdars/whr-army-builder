@@ -1,5 +1,6 @@
 2026-12-06
 Skaven: the cheapest Rat Swarm and the cheapest Warplock Jezzail Team now both count towards Regiments. Previously only one of the two counted.
+Print/Export: the wargear reference no longer lists the same item twice under different spellings (e.g. "Light armour" / "Light Armour", "Shield" / "Shields").
 
 2026-12-03
 Beastmen and Chaos Warband Harpies: fixed their statline, which was showing the Daemons' Gargoyles profile.
