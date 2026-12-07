@@ -9381,12 +9381,16 @@ function collectWargearItems(kind, unit, def, armyData, bloodlineId, itemsMap) {
     // Combined choices like "Shield & Full Plate Armour" get one reference entry per piece of gear.
     const parts = String(label).split(/\s+&\s+/);
     if (parts.length > 1) { parts.forEach((part) => addMundane(part.charAt(0).toUpperCase() + part.slice(1))); return; }
-    if (itemsMap.has(label)) return;
-    itemsMap.set(label, { desc: mundaneGearDesc(label) });
+    // Keyed by the underlying rule, not the label, so "Light armour"/"Light Armour" or
+    // "Shield"/"Shields" from different units collapse into one reference entry.
+    const key = resolveMundaneKey(label);
+    const mapKey = key ? `mundane:${key}` : `label:${String(label).toLowerCase()}`;
+    if (itemsMap.has(mapKey)) return;
+    itemsMap.set(mapKey, { name: key ? MUNDANE_DISPLAY_NAME[key] : label, desc: mundaneGearDesc(label) });
   };
   const addMagic = (mi) => {
-    if (!mi || itemsMap.has(mi.name)) return;
-    itemsMap.set(mi.name, { desc: mi.desc });
+    if (!mi || itemsMap.has(`magic:${mi.name}`)) return;
+    itemsMap.set(`magic:${mi.name}`, { name: mi.name, desc: mi.desc });
   };
   const addMagicIds = (ids) => (ids || []).forEach((id) => addMagic(miById(armyData.magicItems, id)));
   const addLiberatedIds = (ids) => (ids || []).forEach((id) => addMagic(miByIdAnySource(armyData, id)));
@@ -10107,14 +10111,14 @@ function PrintableWargearReference({ armyData, roster }) {
     const def = armyData.specialCharacters.find((s) => s.id === u.defId);
     if (def) collectWargearItems("special", u, def, armyDataFor(u, armyData), bloodlineId, itemsMap);
   });
-  const entries = [...itemsMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const entries = [...itemsMap.values()].map((v) => [v.name, v]).sort((a, b) => a[0].localeCompare(b[0]));
   if (entries.length === 0) return null;
   return (
     <div>
       <h2>Wargear Reference</h2>
       <div className="whr-print-wargear-grid">
-        {entries.map(([name, info]) => (
-          <div key={name} className="whr-print-wargear-entry">
+        {entries.map(([name, info], i) => (
+          <div key={`${name}-${i}`} className="whr-print-wargear-entry">
             <span className="whr-print-wargear-name">{name}</span>
             {info.desc && <span className="whr-print-wargear-desc"> — {info.desc}</span>}
           </div>
@@ -10346,6 +10350,13 @@ const MUNDANE_GEAR_MATCH_ORDER = [
   ["sling", "sling"],
   ["light thrown weapon", "lightthrown"], ["heavy thrown weapon", "heavythrown"],
 ];
+// One display name per mundane rule for the wargear reference — the first (most specific)
+// match phrase for each key, title-cased: "light armour" -> "Light Armour".
+const MUNDANE_DISPLAY_NAME = {};
+MUNDANE_GEAR_MATCH_ORDER.forEach(([needle, key]) => {
+  if (!MUNDANE_DISPLAY_NAME[key]) MUNDANE_DISPLAY_NAME[key] = needle.replace(/\b\w/g, (c) => c.toUpperCase());
+});
+MUNDANE_DISPLAY_NAME.fullplate = "Full Plate Armour";
 function mundaneGearDesc(label) {
   if (!label) return undefined;
   const key = resolveMundaneKey(label);
