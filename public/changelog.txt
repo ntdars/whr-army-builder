@@ -1,3 +1,6 @@
+2026-12-06
+Skaven: the cheapest Rat Swarm and the cheapest Warplock Jezzail Team now both count towards Regiments. Previously only one of the two counted.
+
 2026-12-03
 Beastmen and Chaos Warband Harpies: fixed their statline, which was showing the Daemons' Gargoyles profile.
 High Elves, Dragon Princes on Dragons: riders corrected to T3 W1.
