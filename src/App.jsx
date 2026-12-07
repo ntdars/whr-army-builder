@@ -12181,18 +12181,23 @@ function useRosterInfo(roster, armyData) {
         const d = armyData.chariotsMonsters.find((c) => c.id === u.defId);
         return d && d.countsAsFirstRegiment;
       });
-      if (flaggedUnits.length > 0) {
-        const candidateCosts = flaggedUnits.map((u) => {
-          const d = armyData.chariotsMonsters.find((c) => c.id === u.defId);
-          if (d.kind === "quantity" && !d.countsAsFirstRegimentWhole) {
-            let variantPerUnit = 0;
-            (d.variantOptions || []).forEach((o) => { if (u.variantSelections?.[o.id]) variantPerUnit += o.cost; });
-            return d.perUnit + variantPerUnit;
-          }
-          return unitCost(u, armyData, roster);
-        });
-        t += Math.min(...candidateCosts);
-      }
+      // The rule is per unit TYPE: Skaven get their cheapest Rat Swarm AND their cheapest Jezzail
+      // team counted toward Regiments. (Pooling every flagged type into one "cheapest" made a
+      // Rat Swarm displace the Jezzail team, so adding a swarm lowered the Regiments total.)
+      const cheapestByType = {};
+      flaggedUnits.forEach((u) => {
+        const d = armyData.chariotsMonsters.find((c) => c.id === u.defId);
+        let cost;
+        if (d.kind === "quantity" && !d.countsAsFirstRegimentWhole) {
+          let variantPerUnit = 0;
+          (d.variantOptions || []).forEach((o) => { if (u.variantSelections?.[o.id]) variantPerUnit += o.cost; });
+          cost = d.perUnit + variantPerUnit;
+        } else {
+          cost = unitCost(u, armyData, roster);
+        }
+        cheapestByType[d.id] = Math.min(cheapestByType[d.id] ?? Infinity, cost);
+      });
+      Object.values(cheapestByType).forEach((c) => { t += c; });
     }
     return t;
   }, [roster, armyData]);
