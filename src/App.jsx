@@ -9301,7 +9301,16 @@ function resolveUnitStat(kind, unit, def, bloodlineId, armyData) {
     return { statKey: def.stat, statNote: null, mountStatKey: null, familiarStatKey, familiarLabel };
   }
   if (kind === "regiment") {
-    if (def.kind === "composite") return { statKey: null, statNote: null };
+    if (def.kind === "composite") {
+      // Mixed units (Beastmaster packs, etc.): one labelled statline per model type actually taken,
+      // reusing the first-statline label + extraStatlines slots the card and printout already render.
+      const taken = (def.composition || []).filter((c) => (unit.composition?.[c.id] || 0) > 0 && c.stat);
+      if (taken.length === 0) return { statKey: null, statNote: null };
+      return {
+        statKey: taken[0].stat, statNote: null, charLabel: taken[0].label,
+        extraStatlines: taken.slice(1).map((c) => ({ label: c.label, statKey: c.stat })),
+      };
+    }
     const base = { statKey: def.statNote ? null : def.stat, statNote: def.statNote || null };
     let championStatKey = null, championLabel = null;
     if (def.includedLeader?.stat) {
