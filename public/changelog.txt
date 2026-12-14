@@ -1,3 +1,6 @@
+2026-12-14
+Empire Steam Tank cost corrected to 230 points (was 250).
+
 2026-12-08
 Mixed units (Beastmaster packs, Squig-Hunters, Packmasters, etc.) now show a statline for each model type on the roster card and in the printout.
 
