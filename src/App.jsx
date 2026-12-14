@@ -1884,7 +1884,7 @@ const EMPIRE = {
       extraCrewCost: 5, extraCrewMax: 2, extraCrewLabel: "extra halfling crew",
     },
     {
-      id: "steamtank", name: "Steam Tank", perUnit: 250, stat: "Steam Tank", kind: "quantity", restriction: "0-8",
+      id: "steamtank", name: "Steam Tank", perUnit: 230, stat: "Steam Tank", kind: "quantity", restriction: "0-8",
       note: "Large chariot powered by a steam engine. Causes terror, unbreakable, unique steam-point action economy (see rulebook). Default: small cannon + engineer with a repeating pistol.",
       variantOptions: [
         { id: "steamcannon", label: "Add a steam cannon", cost: 10 },
